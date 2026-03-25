@@ -50,10 +50,10 @@ const testFile = join(routeDir, "index.spec.ts"); // Eg: src/routes/api/sample/i
 
 // defintion.ts
 writeFile(
-  join(routeDir, "definition.ts"),
+  definitionFile,
   `// ${methodName} definition.ts
-import { FastifyRequest, FastifyReply } from "fastify";
-import { StandardResponse } from "@/lib/response";
+import type { FastifyRequest, FastifyReply } from "fastify";
+import type { StandardResponse } from "@/lib/response";
 
 // DTOs
 export interface T${capitalizedName}DTO {
@@ -65,12 +65,12 @@ export type TGet${capitalizedName}Response = StandardResponse<T${capitalizedName
 // Controller Interface
 export interface I${capitalizedName}Controller {
   get${capitalizedName}Handler(request: FastifyRequest, reply: FastifyReply): Promise<TGet${capitalizedName}Response | void>;
-}`
-)
+}`,
+);
 
 // scehma/[methodName].schema.ts
 writeFile(
-  join(schemaDir, `${methodName}.schema.ts`),
+  schemaFile,
   `// ${methodName}.schema.ts
 import { z } from "zod";
 import { successResponseSchema, errorResponseSchema } from "@/lib/response";
@@ -87,13 +87,13 @@ export const get${capitalizedName}ResponseSchema = {
     400: errorResponseSchema,
   },
 };
-`
+`,
 );
 
 // handler.ts
 writeFile(
-  join(routeDir, "handler.ts"), 
-  `import { FastifyRequest, FastifyReply } from "fastify";
+  controllerFile,
+  `import type { FastifyRequest, FastifyReply } from "fastify";
 import { sendSuccess, sendError } from "@/lib/response";
 import * as definition from "./definition";
 
@@ -104,15 +104,15 @@ export class ${capitalizedName}Controller implements definition.I${capitalizedNa
 }
 
 export const ${methodName}Controller = new ${capitalizedName}Controller();
-`
-)
+`,
+);
 
 // index.ts
 writeFile(
-  join(routeDir, "index.ts"),
+  indexFile,
   `// ${methodName} index.ts
-import { FastifyInstance } from "fastify";
-import { ZodTypeProvider } from "fastify-type-provider-zod";
+import type { FastifyInstance } from "fastify";
+import type { ZodTypeProvider } from "fastify-type-provider-zod";
 
 import * as schema from "@/schemas/${methodName}.schema";
 import { ${methodName}Controller } from "./handler";
@@ -123,12 +123,12 @@ export default async function ${methodName}Route(fastify: FastifyInstance) {
     schema: schema.get${capitalizedName}ResponseSchema,
     handler: ${methodName}Controller.get${capitalizedName}Handler,
   });
-}`
+}`,
 );
 
 // src/routes/api/[methodName]/index.spec.ts
 writeFile(
-  join(routeDir, "index.spec.ts"),
+  testFile,
   `import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { serializerCompiler, validatorCompiler } from "fastify-type-provider-zod";
 import type { FastifyInstance } from "fastify";
@@ -162,5 +162,5 @@ describe("${capitalizedName} API", () => {
     });
   });
 });
-`
+`,
 );
